@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101326">
+  <title>PartyPlay – Gemeinsam spielen</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101326;--panel:#1a2038;--panel2:#222b49;--text:#f6f7ff;--muted:#aab3d0;--accent:#8b7cff;--cyan:#5de1e6;--line:#354064}
+    *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(ellipse at 15% 0%,#28214e 0,transparent 42%),var(--bg);color:var(--text);min-height:100vh}
+    .wrap{width:min(980px,92%);margin:auto;padding:34px 0 60px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:42px}
+    .logo{font-size:1.2rem;font-weight:900;letter-spacing:-.04em}.logo span{color:var(--cyan)}.tag{color:var(--muted);font-size:.9rem}
+    .hero{text-align:center;margin:0 auto 34px;max-width:680px}.pill{display:inline-block;border:1px solid #554e91;background:#27234c;color:#c9c2ff;border-radius:99px;padding:7px 13px;font-size:.78rem;font-weight:700}
+    h1{font-size:clamp(2.4rem,7vw,4.6rem);line-height:1.02;letter-spacing:-.06em;margin:18px 0 14px}.hero p{color:var(--muted);font-size:1.05rem;line-height:1.6;margin:0}
+    .panel{background:linear-gradient(145deg,rgba(34,43,73,.96),rgba(25,31,54,.96));border:1px solid var(--line);border-radius:24px;padding:clamp(18px,4vw,30px);box-shadow:0 20px 70px #0005}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.section-title{font-size:1.15rem;margin:0 0 8px}.hint{color:var(--muted);font-size:.9rem;line-height:1.5;margin:0 0 20px}
+    .games{display:grid;grid-template-columns:1fr 1fr;gap:10px}.game{border:1px solid var(--line);background:#171d33;border-radius:15px;padding:14px;cursor:pointer;text-align:left;color:var(--text);transition:.15s}
+    .game:hover,.game.selected{border-color:var(--accent);background:#29264d;transform:translateY(-1px)}.emoji{font-size:1.6rem;display:block;margin-bottom:7px}.game b{display:block}.game small{color:var(--muted)}
+    label{display:block;color:var(--muted);font-size:.85rem;margin:18px 0 8px}input{width:100%;border:1px solid var(--line);background:#11172b;color:var(--text);border-radius:12px;padding:13px;font:inherit;outline:none}input:focus{border-color:var(--accent)}
+    button{border:0;border-radius:13px;padding:13px 17px;font:inherit;font-weight:800;cursor:pointer}.primary{background:linear-gradient(100deg,var(--accent),#6b9bff);color:white;width:100%;margin-top:18px}.secondary{background:#303a60;color:white}.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+    .room{display:none;margin-top:18px}.room.active{display:block}.room-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.room-code{font-size:1.8rem;letter-spacing:.14em;font-weight:900;color:var(--cyan)}.share{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;margin-top:20px}.url{overflow-wrap:anywhere;color:#d9ddff;font-size:.9rem}.qr{background:white;border-radius:12px;padding:8px;width:126px;height:126px;display:grid;place-items:center}.qr img{width:110px;height:110px}.players{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.player{background:#303a60;border-radius:99px;padding:8px 12px;font-size:.88rem}.note{font-size:.82rem;color:var(--muted);line-height:1.5;margin-top:20px}.status{color:var(--cyan);font-weight:700}.footer{text-align:center;color:#818baa;font-size:.8rem;margin-top:24px}
+    .solo-panel{margin-top:18px}.mode-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.mode-chip{background:#171d33;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 15px}.mode-chip.active{border-color:var(--cyan);background:#173344}.quiz{display:none;margin-top:18px}.quiz.active{display:block}.quiz-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.scoreboard{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}.score{background:#171d33;border:1px solid var(--line);border-radius:14px;padding:14px}.score strong{display:block;font-size:1.6rem;margin-top:4px}.question{font-size:1.25rem;font-weight:800;line-height:1.4;margin:22px 0}.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}.answer{background:#171d33;border:1px solid var(--line);color:var(--text);text-align:left;padding:15px;border-radius:13px}.answer:hover:not(:disabled){border-color:var(--accent);background:#29264d}.answer:disabled{cursor:default;opacity:.9}.answer.correct{border-color:#39c98a;background:#143b32}.answer.wrong{border-color:#ff7185;background:#482635}.feedback{min-height:28px;color:var(--muted);margin:15px 0}.quiz-actions{display:flex;gap:10px;flex-wrap:wrap}.quiz-actions button{flex:1}.select{background:#11172b;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;width:100%}
+    @media(max-width:700px){.grid{grid-template-columns:1fr}.top{margin-bottom:30px}.share{grid-template-columns:1fr}.qr{margin:auto}.answers{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top"><div class="logo">🎮 Party<span>Play</span></div><div class="tag">Ein Link. Eine Party. Viele Spiele.</div></header>
+    <section class="hero">
+      <span class="pill">MULTIPLAYER PARTY</span>
+      <h1>Spielt zusammen.<br><span style="color:var(--cyan)">Überall.</span></h1>
+      <p>Wählt ein Spiel, erstellt eure Party und ladet Freunde per Link oder QR-Code ein.</p>
+    </section>
+
+    <section class="grid">
+      <div class="panel">
+        <h2 class="section-title">1. Spiel auswählen</h2>
+        <p class="hint">Wählt aus diesen Partyspielen euer Lieblingsspiel.</p>
+        <div class="games" id="games">
+          <button class="game selected" data-game="Quiz-Duell"><span class="emoji">🧠</span><b>Quiz-Duell</b><small>Wer weiß mehr?</small></button>
+          <button class="game" data-game="Wer bin ich?"><span class="emoji">🕵️</span><b>Wer bin ich?</b><small>Erratet die Figur.</small></button>
+          <button class="game" data-game="Reaktions-Challenge"><span class="emoji">⚡</span><b>Reaktions-Challenge</b><small>Wer ist am schnellsten?</small></button>
+          <button class="game" data-game="Wahrheit oder Pflicht"><span class="emoji">🎲</span><b>Wahrheit oder Pflicht</b><small>Zufällige Aufgaben.</small></button>
+        </div>
+      </div>
+      <div class="panel">
+        <h2 class="section-title">2. Party erstellen</h2>
+        <p class="hint">Gib deinen Namen ein und werde Spielleiter.</p>
+        <label for="hostName">Dein Spielername</label>
+        <input id="hostName" maxlength="18" placeholder="z. B. Alex" value="">
+        <button class="primary" id="createBtn">🚀 Party erstellen</button>
+        <p class="note">Nach dem Erstellen bekommst du einen Einladungscode und einen QR-Code zum Teilen.</p>
+      </div>
+    </section>
+
+    <section class="panel solo-panel">
+      <h2 class="section-title">🎮 Alleine spielen</h2>
+      <p class="hint">Du kannst auch ohne Freunde spielen – tritt im Quiz-Duell gegen den Computer an.</p>
+      <label for="soloName">Dein Spielername</label>
+      <input id="soloName" maxlength="18" placeholder="z. B. Alex" value="">
+      <label for="difficulty">Schwierigkeit des Computers</label>
+      <select class="select" id="difficulty">
+        <option value="easy">Leicht</option>
+        <option value="normal" selected>Normal</option>
+        <option value="hard">Schwer</option>
+      </select>
+      <button class="primary" id="soloStartBtn">🤖 Alleine gegen Computer spielen</button>
+    </section>
+
+    <section class="panel quiz" id="quiz">
+      <div class="quiz-top">
+        <div><div class="status">● Quiz läuft</div><h2 style="margin:8px 0 0">Quiz-Duell</h2></div>
+        <button class="ghost" id="quitQuizBtn">Zurück</button>
+      </div>
+      <div class="scoreboard">
+        <div class="score"><span class="tag" id="humanLabel">DU</span><strong id="humanScore">0</strong><small>Punkte</small></div>
+        <div class="score"><span class="tag">🤖 COMPUTER</span><strong id="computerScore">0</strong><small>Punkte</small></div>
+      </div>
+      <div class="tag" id="questionCounter">FRAGE 1 VON 10</div>
+      <div class="question" id="questionText"></div>
+      <div class="answers" id="answerButtons"></div>
+      <div class="feedback" id="quizFeedback" aria-live="polite"></div>
+      <div class="quiz-actions">
+        <button class="primary" id="nextQuestionBtn" disabled>Weiter</button>
+      </div>
+    </section>
+
+    <section class="panel room" id="room">
+      <div class="room-head">
+        <div><div class="status">● Party erstellt</div><h2 style="margin:8px 0 0">Deine Lobby</h2></div>
+        <div><div class="tag">PARTY-CODE</div><div class="room-code" id="roomCode">----</div></div>
+      </div>
+      <div class="share">
+        <div><b>Freunde einladen</b><p class="hint" style="margin:7px 0 12px">Link öffnen oder QR-Code scannen, um die Einladung aufzurufen.</p><div class="url" id="inviteUrl"></div><button class="secondary" id="copyBtn" style="margin-top:12px">Link kopieren</button></div>
+        <div class="qr"><img id="qrImg" alt="QR-Code zur Party"></div>
+      </div>
+      <div style="border-top:1px solid var(--line);margin-top:22px;padding-top:18px">
+        <b>Spieler in der Lobby</b><div class="players" id="players"><span class="player">👑 Du – Spielleiter</span></div>
+        <p class="note" id="gameName">Ausgewähltes Spiel: Quiz-Duell</p>
+        <button class="primary" id="startBtn">▶ Spiel starten</button>
+        <p class="note" id="startInfo">Der Spielleiter startet die Runde, wenn alle bereit sind.</p>
+      </div>
+    </section>
+    <p class="footer">PartyPlay · Demo-Oberfläche für GitHub Pages</p>
+  </main>
+<script>
+  let selectedGame = "Quiz-Duell";
+  document.querySelectorAll(".game").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll(".game").forEach(x => x.classList.remove("selected"));
+    btn.classList.add("selected"); selectedGame = btn.dataset.game;
+  }));
+
+  const makeCode = () => Math.random().toString(36).slice(2,6).toUpperCase();
+  document.getElementById("createBtn").addEventListener("click", () => {
+    const name = document.getElementById("hostName").value.trim();
+    if (!name) { alert("Bitte gib zuerst deinen Spielernamen ein."); return; }
+    const code = makeCode();
+    const url = new URL(location.href);
+    url.searchParams.set("party", code);
+    document.getElementById("roomCode").textContent = code;
+    document.getElementById("inviteUrl").textContent = url.href;
+    document.getElementById("qrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(url.href);
+    document.getElementById("players").innerHTML = '<span class="player">👑 ' + escapeHtml(name) + ' – Spielleiter</span>';
+    document.getElementById("gameName").textContent = "Ausgewähltes Spiel: " + selectedGame;
+    document.getElementById("room").classList.add("active");
+    document.getElementById("room").scrollIntoView({behavior:"smooth"});
+  });
+  document.getElementById("copyBtn").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(document.getElementById("inviteUrl").textContent); document.getElementById("copyBtn").textContent = "✓ Kopiert"; }
+    catch { alert("Kopieren nicht möglich. Bitte den Link markieren und kopieren."); }
+  });
+  document.getElementById("startBtn").addEventListener("click", () => {
+    document.getElementById("startInfo").textContent = "Die Lobby-Demo ist bereit. Für echtes gemeinsames Spielen auf verschiedenen Geräten wird noch eine Multiplayer-Serververbindung benötigt.";
+  });
+
+  const questions = [
+    {q:"Wie viele Kontinente gibt es?",a:["5","6","7","8"],c:2},
+    {q:"Was ist die Hauptstadt von Frankreich?",a:["Rom","Paris","Madrid","Berlin"],c:1},
+    {q:"Wie viele Seiten hat ein Würfel?",a:["4","6","8","12"],c:1},
+    {q:"Welcher Planet ist der Sonne am nächsten?",a:["Venus","Mars","Merkur","Jupiter"],c:2},
+    {q:"Wie heißt das größte Land der Erde?",a:["Kanada","China","USA","Russland"],c:3},
+    {q:"Wie viel ist 9 × 7?",a:["56","63","72","69"],c:1},
+    {q:"Welches Tier ist ein Säugetier?",a:["Hai","Delfin","Forelle","Krokodil"],c:1},
+    {q:"In welchem Land stehen die Pyramiden von Gizeh?",a:["Mexiko","Griechenland","Ägypten","Indien"],c:2},
+    {q:"Wie viele Minuten hat eine Stunde?",a:[" ತ"],c:0},
+    {q:"Welche Farbe entsteht aus Blau und Gelb?",a:["Lila","Grün","Orange","Rosa"],c:1},
+    {q:"Welches Instrument hat normalerweise Tasten?",a:["Geige","Trompete","Klavier","Flöte"],c:2},
+    {q:"Wie heißt die Währung in Japan?",a:["Yen","Won","Euro","Peso"],c:0},
+    {q:"Wie viele Beine hat eine Spinne?",a:["6","8","10","12"],c:1},
+    {q:"Welcher Ozean ist der größte?",a:["Atlantik","Indischer Ozean","Arktischer Ozean","Pazifik"],c:3},
+    {q:"Wie nennt man gefrorenes Wasser?",a:["Dampf","Eis","Nebel","Regen"],c:1}
+  ];
+  // Correct the hour question separately to keep the answer list readable.
+  questions[8] = {q:"Wie viele Minuten hat eine Stunde?",a:["30","45","60","90"],c:2};
+
+  let roundQuestions = [], questionIndex = 0, humanPoints = 0, computerPoints = 0, playerName = "Du", difficulty = "normal";
+  let locked = false;
+  const $ = id => document.getElementById(id);
+
+  $("soloStartBtn").addEventListener("click", () => {
+    playerName = $("soloName").value.trim() || "Du";
+    difficulty = $("difficulty").value;
+    roundQuestions = [...questions].sort(() => Math.random() - .5).slice(0,10);
+    questionIndex = 0; humanPoints = 0; computerPoints = 0;
+    $("humanLabel").textContent = playerName.toUpperCase();
+    $("quiz").classList.add("active");
+    $("quiz").scrollIntoView({behavior:"smooth"});
+    renderQuestion();
+  });
+
+  function renderQuestion() {
+    locked = false;
+    const q = roundQuestions[questionIndex];
+    $("questionCounter").textContent = `FRAGE ${questionIndex + 1} VON ${roundQuestions.length}`;
+    $("questionText").textContent = q.q;
+    $("humanScore").textContent = humanPoints;
+    $("computerScore").textContent = computerPoints;
+    $("quizFeedback").textContent = "Wähle die richtige Antwort!";
+    $("nextQuestionBtn").disabled = true;
+    $("nextQuestionBtn").textContent = questionIndex === roundQuestions.length - 1 ? "Ergebnis anzeigen" : "Weiter";
+    $("answerButtons").innerHTML = "";
+    q.a.forEach((answer, i) => {
+      const button = document.createElement("button");
+      button.className = "answer";
+      button.textContent = answer;
+      button.addEventListener("click", () => answerQuestion(i));
+      $("answerButtons").appendChild(button);
+    });
+  }
+
+  function answerQuestion(choice) {
+    if (locked) return;
+    locked = true;
+    const q = roundQuestions[questionIndex];
+    const buttons = [...$("answerButtons").children];
+    const correct = choice === q.c;
+    if (correct) humanPoints++;
+    buttons.forEach((button, i) => {
+      button.disabled = true;
+      if (i === q.c) button.classList.add("correct");
+      else if (i === choice) button.classList.add("wrong");
+    });
+    const rates = {easy:.42, normal:.68, hard:.88};
+    const computerCorrect = Math.random() < rates[difficulty];
+    if (computerCorrect) computerPoints++;
+    const computerText = computerCorrect ? "Der Computer hat richtig geantwortet." : "Der Computer lag daneben.";
+    $("quizFeedback").textContent = (correct ? "Richtig! 🎉 " : "Leider falsch. ") + computerText;
+    $("humanScore").textContent = humanPoints;
+    $("computerScore").textContent = computerPoints;
+    $("nextQuestionBtn").disabled = false;
+  }
+
+  $("nextQuestionBtn").addEventListener("click", () => {
+    if (!locked) return;
+    if (questionIndex < roundQuestions.length - 1) {
+      questionIndex++;
+      renderQuestion();
+    } else {
+      const result = humanPoints > computerPoints ? "Du hast gewonnen! 🏆" : humanPoints < computerPoints ? "Der Computer hat gewonnen. 🤖" : "Unentschieden! 🤝";
+      $("questionText").textContent = result;
+      $("answerButtons").innerHTML = "";
+      $("questionCounter").textContent = "ENDSTAND";
+      $("quizFeedback").textContent = `${playerName}: ${humanPoints} Punkte · Computer: ${computerPoints} Punkte`;
+      $("nextQuestionBtn").textContent = "Nochmal spielen";
+      $("nextQuestionBtn").disabled = false;
+      $("nextQuestionBtn").onclick = () => {
+        $("nextQuestionBtn").onclick = null;
+        roundQuestions = [...questions].sort(() => Math.random() - .5).slice(0,10);
+        questionIndex = 0; humanPoints = 0; computerPoints = 0; renderQuestion();
+      };
+    }
+  });
+
+  $("quitQuizBtn").addEventListener("click", () => {
+    $("quiz").classList.remove("active");
+    $("solo-panel");
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+
+  function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  const incoming = new URLSearchParams(location.search).get("party");
+  if (incoming) {
+    alert("Du hast eine Party-Einladung mit dem Code " + incoming + " geöffnet. Diese Demo zeigt den Einladungslink; zum echten Beitreten braucht es einen Multiplayer-Server.");
+  }
+</script>
+</body>
+</html>
